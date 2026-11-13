@@ -1,5 +1,8 @@
 # Setup Instructions
 
+> **Server moved 2026-11-13:** the site now runs on Hetzner `coelor-sg-1` (Singapore, root@API_SERVER, everything under
+> `/opt/coelor`, TLS renewed by a cron on the server). The AWS EC2 / Pulumi / certbot steps below are historical.
+
 ## 1. Clone & Install
 
 ```bash

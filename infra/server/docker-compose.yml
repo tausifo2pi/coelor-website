@@ -1,43 +1,42 @@
-
+# coelor.com server: Hetzner coelor-sg-1 (Singapore), everything under /opt/coelor (moved from AWS EC2 on 2026-11-13).
+# Copied to /opt/coelor/docker-compose.yml by the website CI deploy and by lead-outreach/deploy/deploy.sh.
+# TLS: Let's Encrypt via certbot webroot (/opt/coelor/certbot), renewed by the server cron /etc/cron.d/coelor-certbot.
 services:
   coelor:
     image: pelyform/coelor-website:latest
-    ports:
-      - "3000:3000"
     environment:
       - NODE_ENV=production
     env_file:
-      - /home/ec2-user/server/website.env
+      - /opt/coelor/website.env
     volumes:
       - track_data:/data/track
     networks:
       - coelor_network
     restart: unless-stopped
 
-  # Lead outreach API + admin panel (https://coelor.com/admin/lead-outreach). The image is built on this server by
-  # lead-outreach/deploy/deploy.sh (pull_policy: never, so the website deploy's `docker-compose pull` skips it).
   lead-outreach:
+    # Lead outreach API + admin panel (https://coelor.com/admin/lead-outreach). Built on the server by
+    # lead-outreach/deploy/deploy.sh (pull_policy: never, so the website deploy's pull skips it).
     image: lead-outreach:local
     pull_policy: never
     env_file:
-      - /home/ec2-user/server/lead-outreach.env
+      - /opt/coelor/lead-outreach.env
     volumes:
       - track_data:/data/track:ro
-    mem_limit: 320m
+    mem_limit: 512m
     networks:
       - coelor_network
     restart: unless-stopped
 
   nginx:
-    image: nginx:latest
+    image: nginx:1.29
     ports:
       - "80:80"
       - "443:443"
     volumes:
-      - /home/ec2-user/server/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-      - /home/ec2-user/data/certbot/conf/live:/etc/letsencrypt/live:ro
-      - /home/ec2-user/data/certbot/conf/archive:/etc/letsencrypt/archive:ro
-      - /home/ec2-user/data/certbot/conf/renewal:/etc/letsencrypt/renewal:ro
+      - /opt/coelor/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - /opt/coelor/certbot/conf:/etc/letsencrypt:ro
+      - /opt/coelor/certbot/www:/var/www/certbot:ro
     networks:
       - coelor_network
     restart: unless-stopped
@@ -48,4 +47,3 @@ networks:
 
 volumes:
   track_data:
-

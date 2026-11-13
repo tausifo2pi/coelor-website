@@ -3,22 +3,8 @@ name: CI/CD Pipeline
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: '0 3 1 * *'   # 1st of every month at 3am UTC
   workflow_dispatch:
     inputs:
-      update_ec2:
-        description: "Run update EC2 step"
-        required: false
-        default: "false"
-      transfer_file:
-        description: "Run transfer file step"
-        required: false
-        default: "false"
-      generate_ssl:
-        description: "Run generate SSL step"
-        required: false
-        default: "false"
       build:
         description: "Run build step"
         required: false
@@ -33,62 +19,8 @@ on:
         default: "true"
 
 jobs:
-  transfer_file:
-    if: ${{ github.event.inputs.transfer_file == 'true' }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-      - name: Set up SSH
-        uses: webfactory/ssh-agent@v0.9.0
-        with:
-          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
-      - name: Create server directories on EC2
-        run: ssh -o StrictHostKeyChecking=no ec2-user@${{ secrets.API_SERVER }} 'mkdir -p /home/ec2-user/server/nginx'
-      - name: Transfer docker-compose.yml
-        run: scp -o StrictHostKeyChecking=no ./infra/server/docker-compose.yml ec2-user@${{ secrets.API_SERVER }}:/home/ec2-user/server/docker-compose.yml
-      - name: Transfer nginx.conf
-        run: scp -o StrictHostKeyChecking=no ./infra/server/nginx.conf ec2-user@${{ secrets.API_SERVER }}:/home/ec2-user/server/nginx/nginx.conf
-      - name: Transfer update_ec2.sh
-        run: scp -o StrictHostKeyChecking=no ./infra/server/update_ec2.sh ec2-user@${{ secrets.API_SERVER }}:/home/ec2-user/server/update_ec2.sh
-      - name: Transfer ssl.sh
-        run: scp -o StrictHostKeyChecking=no ./infra/server/ssl.sh ec2-user@${{ secrets.API_SERVER }}:/home/ec2-user/server/ssl.sh
-      - name: Transfer renew_ssl.sh
-        run: scp -o StrictHostKeyChecking=no ./infra/server/renew_ssl.sh ec2-user@${{ secrets.API_SERVER }}:/home/ec2-user/server/renew_ssl.sh
-
-  update-ec2:
-    if: ${{ github.event.inputs.update_ec2 == 'true' }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Set up SSH
-        uses: webfactory/ssh-agent@v0.9.0
-        with:
-          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
-      - name: Update EC2
-        run: ssh -o StrictHostKeyChecking=no ec2-user@${{ secrets.API_SERVER }} 'bash /home/ec2-user/server/update_ec2.sh'
-
-  renew-ssl:
-    if: ${{ github.event_name == 'schedule' || github.event.inputs.generate_ssl == 'true' }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Set up SSH
-        uses: webfactory/ssh-agent@v0.9.0
-        with:
-          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
-      - name: Renew SSL
-        run: ssh -o StrictHostKeyChecking=no ec2-user@${{ secrets.API_SERVER }} 'bash /home/ec2-user/server/renew_ssl.sh'
-
-  generate-ssl:
-    if: ${{ github.event.inputs.generate_ssl == 'true' }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Set up SSH
-        uses: webfactory/ssh-agent@v0.9.0
-        with:
-          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
-      - name: Generate SSL
-        run: ssh -o StrictHostKeyChecking=no ec2-user@${{ secrets.API_SERVER }} 'bash /home/ec2-user/server/ssl.sh'
-
+  # Server: Hetzner coelor-sg-1 (Singapore), root@API_SERVER, everything under /opt/coelor (moved from AWS EC2 on
+  # 2026-11-13). TLS is renewed on the server itself (/etc/cron.d/coelor-certbot), so there are no SSL jobs here.
 
   # Type check + unit tests (lib/**/*.test.mts: the offer, the demos, the public-page guard) before anything is built or
   # deployed: a red test stops the deploy. Node 24 runs the .mts tests' TypeScript directly.
@@ -162,7 +94,7 @@ jobs:
       # The whole runtime env lives in one GitHub secret (WEBSITE_ENV, pushed by `npm run push-secrets`).
       # It is streamed over ssh stdin (never on a command line) into website.env, which
       # docker-compose passes to the container via env_file. The previous file is kept as .bak.
-      - name: Write runtime env to EC2
+      - name: Write runtime env to the server
         env:
           WEBSITE_ENV: ${{ secrets.WEBSITE_ENV }}
         run: |
@@ -170,9 +102,9 @@ jobs:
             echo "::error::WEBSITE_ENV secret is empty or missing; refusing to overwrite website.env"
             exit 1
           fi
-          printf '%s\n' "$WEBSITE_ENV" | ssh -o StrictHostKeyChecking=no ec2-user@${{ secrets.API_SERVER }} '
+          printf '%s\n' "$WEBSITE_ENV" | ssh -o StrictHostKeyChecking=no root@${{ secrets.API_SERVER }} '
             set -e
-            cd /home/ec2-user/server
+            cd /opt/coelor
             [ -f website.env ] && cp -p website.env website.env.bak
             umask 077
             cat > website.env.new
@@ -180,15 +112,16 @@ jobs:
           '
 
       - name: Transfer docker-compose.yml
-        run: scp -o StrictHostKeyChecking=no ./infra/server/docker-compose.yml ec2-user@${{ secrets.API_SERVER }}:/home/ec2-user/server/docker-compose.yml
+        run: scp -o StrictHostKeyChecking=no ./infra/server/docker-compose.yml root@${{ secrets.API_SERVER }}:/opt/coelor/docker-compose.yml
 
-      - name: Deploy to EC2
+      # Only the website container is pulled and recreated: lead-outreach and nginx keep running.
+      - name: Deploy to the server
         run: |
-          ssh -o StrictHostKeyChecking=no ec2-user@${{ secrets.API_SERVER }} << 'EOF'
-            cd /home/ec2-user/server
-            docker-compose down
-            docker-compose pull --ignore-pull-failures
-            docker-compose up -d
+          ssh -o StrictHostKeyChecking=no root@${{ secrets.API_SERVER }} << 'EOF'
+            set -e
+            cd /opt/coelor
+            docker compose pull coelor
+            docker compose up -d
           EOF
 
   cleanup:
@@ -203,4 +136,4 @@ jobs:
       - name: Cleanup Docker
         # Dangling images + stopped containers only: `prune -a` would also delete lead-outreach:local (built on the server,
         # not in any registry) whenever that container happens to be down.
-        run: ssh -o StrictHostKeyChecking=no ec2-user@${{ secrets.API_SERVER }} "docker image prune -f && docker container prune -f"
+        run: ssh -o StrictHostKeyChecking=no root@${{ secrets.API_SERVER }} "docker image prune -f && docker container prune -f"

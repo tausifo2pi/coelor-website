@@ -3,8 +3,8 @@
 # Pushes env files to GitHub Actions secrets.
 #
 #   App runtime env (.env)  -> ONE secret, WEBSITE_ENV, holding the whole file.
-#                              The deploy job writes it to /home/ec2-user/server/website.env
-#                              on EC2; it is never baked into the Docker image.
+#                              The deploy job writes it to /opt/coelor/website.env
+#                              on the server; it is never baked into the Docker image.
 #   CI env (.env.ci)        -> one secret per variable (the workflow reads them individually).
 #
 # Usage: ./push-secrets.sh [path/to/.env | path/to/.env.ci]
@@ -34,7 +34,7 @@ if [ "$(basename "$ENV_FILE")" = ".env" ]; then
     gh secret set WEBSITE_ENV --repo "$REPO" < "$ENV_FILE"
     echo "  ✓ WEBSITE_ENV (entire $ENV_FILE: $(grep -cE '^[A-Za-z_][A-Za-z0-9_]*=' "$ENV_FILE") variables)"
     echo ""
-    echo "Done. The next deploy writes it to website.env on EC2."
+    echo "Done. The next deploy writes it to website.env on the server."
     exit 0
 fi
 
