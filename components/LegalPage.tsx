@@ -4,9 +4,10 @@ import Footer from "@/components/Footer";
 // The frame of the plain-language legal pages (/privacy, /terms): a small header, one readable column, the site footer.
 // Server-rendered, no client script. Sections have no id on purpose: the Tracker only reports `main section[id]`.
 
-export const LEGAL_UPDATED = { iso: "2026-10-11", label: "October 11, 2026" } as const;
+const LEGAL_UPDATED = { iso: "2026-10-11", label: "October 11, 2026" };
 
-export function LegalPage({ title, intro, children }: { title: string; intro: string; children: React.ReactNode }) {
+/** `updated`: a page's own date, when only that page changed after the day both were written. */
+export function LegalPage({ title, intro, updated = LEGAL_UPDATED, children }: { title: string; intro: string; updated?: typeof LEGAL_UPDATED; children: React.ReactNode }) {
   return (
     <>
       <a href="#main" className="skip-link" data-track="off">
@@ -39,7 +40,7 @@ export function LegalPage({ title, intro, children }: { title: string; intro: st
             <h1 className="display text-[40px] text-ink md:text-[56px]">{title}</h1>
             <p className="text-[16px] leading-[1.65] text-ink-muted md:text-[18px]">{intro}</p>
             <p className="font-mono text-[12px] text-ink-soft">
-              Last updated: <time dateTime={LEGAL_UPDATED.iso}>{LEGAL_UPDATED.label}</time>
+              Last updated: <time dateTime={updated.iso}>{updated.label}</time>
             </p>
           </div>
           {children}

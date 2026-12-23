@@ -2,19 +2,21 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
+import { kindOf, type Kind } from "@/lib/contact";
 import { PREFILL } from "@/lib/offer";
 
 // The contact form, the only interactive part of the page: it gets its copy from the server component (Contact.tsx), so
 // the browser does not download the site's whole content file to show three fields. Shared by the homepage, /pricing and
 // the email-only case studies (components/CaseStudy.tsx), which all get the same copy (data/site-content.json contact.*).
 
-export type Kind = "trial" | "price";
 type Field = "name" | "email" | "message";
 
 export type ContactCopy = {
-  choice: { legend: string; trial: string; price: string; pricePrefill: string };
+  choice: { legend: string; pricePrefill: string } & Record<Kind, string>;
   fields: Record<Field, string>;
   placeholders: Record<Field, string>;
+  /** the message field's own question and example when the choice is Resemblo */
+  resemblo: { message: string; placeholder: string };
   buttonIdle: string;
   buttonSending: string;
   buttonError: string;
@@ -43,12 +45,9 @@ function validate(d: Record<Field, string>, e: ContactCopy["errors"]): Errors {
   return out;
 }
 
-/** A trial button's prefill says "trial"; a quote's does not. */
-const kindOf = (text: string): Kind => (text === PREFILL.trial || /\btrial\b/i.test(text) ? "trial" : "price");
-
 const messageBox = () => document.getElementById("c-message") as HTMLTextAreaElement | null;
 
-export default function ContactForm({ copy }: { copy: ContactCopy }) {
+export default function ContactForm({ copy, kinds }: { copy: ContactCopy; kinds: Kind[] }) {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [failure, setFailure] = useState<"server" | "rateLimited">("server");
   const [errors, setErrors] = useState<Errors>({});
@@ -56,9 +55,9 @@ export default function ContactForm({ copy }: { copy: ContactCopy }) {
   const [sent, setSent] = useState<{ name: string; email: string; ref: string; kind: Kind; receipt: boolean } | null>(null);
   const filled = useRef(""); // the text we put in the message box, so we never overwrite what the visitor wrote
 
-  // A link with data-prefill (trial and quote buttons) fills in the message, unless the visitor has written their own,
-  // and picks the matching choice; so does ?plan=trial or ?plan=<connections> in the address (links from the demo pages
-  // and from /pricing).
+  // A link with data-prefill (trial, quote and Resemblo buttons) fills in the message, unless the visitor has written
+  // their own, and picks the matching choice; so does ?plan=trial or ?plan=<connections> in the address (links from the
+  // demo pages and from /pricing).
   useEffect(() => {
     const plan = new URLSearchParams(window.location.search).get("plan") ?? "";
     const start = plan === "trial" ? PREFILL.trial : /^[1-9]\d?$/.test(plan) ? PREFILL.quote(Number(plan)) : "";
@@ -78,11 +77,12 @@ export default function ContactForm({ copy }: { copy: ContactCopy }) {
     return () => document.removeEventListener("click", onClick);
   }, []);
 
-  // Switching the choice swaps a message we filled in for the other one; the visitor's own words stay.
+  // Switching the choice swaps a message we filled in for the chosen one's; the visitor's own words stay.
   const choose = (k: Kind) => {
     setKind(k);
     const box = messageBox();
-    if (box && filled.current && box.value === filled.current) box.value = filled.current = k === "trial" ? PREFILL.trial : copy.choice.pricePrefill;
+    const own: Record<Kind, string> = { trial: PREFILL.trial, price: copy.choice.pricePrefill, resemblo: PREFILL.resemblo };
+    if (box && filled.current && box.value === filled.current) box.value = filled.current = own[k];
   };
 
   const onSubmit = async (ev: React.FormEvent<HTMLFormElement>) => {
@@ -118,10 +118,11 @@ export default function ContactForm({ copy }: { copy: ContactCopy }) {
     }
   };
 
+  const ask = kind === "resemblo" ? copy.resemblo : { message: copy.fields.message, placeholder: copy.placeholders.message };
   const field = (k: Field, control: React.ReactNode) => (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={`c-${k}`} className="text-[13px] text-ink-soft">
-        {copy.fields[k]}
+        {k === "message" ? ask.message : copy.fields[k]}
       </label>
       {control}
       {errors[k] && (
@@ -136,7 +137,7 @@ export default function ContactForm({ copy }: { copy: ContactCopy }) {
   if (status === "sent" && sent) {
     const body = sent.receipt ? copy.success.body : copy.success.bodyNoReceipt;
     return (
-      <div role="status" aria-live="polite" className="panel relative flex max-w-[560px] flex-col gap-6 overflow-hidden p-7 md:p-8">
+      <div role="status" aria-live="polite" data-kind={sent.kind} className="panel relative flex max-w-[560px] flex-col gap-6 overflow-hidden p-7 md:p-8">
         <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-ok/15 blur-3xl" aria-hidden />
         <div className="flex items-center gap-4">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-ok/30 bg-ok/10 text-ok">
@@ -174,9 +175,11 @@ export default function ContactForm({ copy }: { copy: ContactCopy }) {
     );
   }
 
-  // The two choices as one segmented control (radio buttons: arrow keys move between them).
+  // The choices as one segmented control (radio buttons: arrow keys move between them). Two share the line on every
+  // screen; three do from 640 px on and stand under each other on a phone.
+  const three = kinds.length > 2;
   const option = (k: Kind) => (
-    <label key={k} className="relative flex-1 cursor-pointer">
+    <label key={k} className={`relative cursor-pointer ${three ? "sm:flex-auto" : "flex-1"}`}>
       <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => choose(k)} className="peer sr-only" />
       <span className="flex min-h-11 items-center justify-center rounded-full px-4 py-2 text-center text-[14px] font-medium leading-tight text-ink-muted transition-colors hover:text-ink peer-checked:bg-ink peer-checked:text-canvas peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
         {copy.choice[k]}
@@ -185,16 +188,16 @@ export default function ContactForm({ copy }: { copy: ContactCopy }) {
   );
 
   return (
-    <form onSubmit={onSubmit} noValidate className="panel relative flex max-w-[560px] flex-col gap-5 p-6 md:p-7">
+    <form onSubmit={onSubmit} noValidate data-kind={kind} className="panel relative flex max-w-[560px] flex-col gap-5 p-6 md:p-7">
       <fieldset className="m-0 min-w-0 border-0 p-0">
         <legend className="mb-2 p-0 text-[13px] text-ink-soft">{copy.choice.legend}</legend>
-        <div className="flex gap-1 rounded-full border border-[#626a78] p-1">{(["trial", "price"] as const).map(option)}</div>
+        <div className={`flex gap-1 border border-[#626a78] p-1 ${three ? "flex-col rounded-[27px] sm:flex-row sm:rounded-full" : "rounded-full"}`}>{kinds.map(option)}</div>
       </fieldset>
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         {field("name", <input id="c-name" name="name" type="text" required autoComplete="name" placeholder={copy.placeholders.name} className={`field ${errors.name ? "field-error" : ""}`} {...a11y("name")} />)}
         {field("email", <input id="c-email" name="email" type="email" required autoComplete="email" placeholder={copy.placeholders.email} className={`field ${errors.email ? "field-error" : ""}`} {...a11y("email")} />)}
       </div>
-      {field("message", <textarea id="c-message" name="message" rows={3} required placeholder={copy.placeholders.message} className={`field ${errors.message ? "field-error" : ""}`} {...a11y("message")} />)}
+      {field("message", <textarea id="c-message" name="message" rows={3} required placeholder={ask.placeholder} className={`field ${errors.message ? "field-error" : ""}`} {...a11y("message")} />)}
       {/* Spam trap: invisible to people and screen readers, skipped by Tab and autofill, not tracked. A bot that fills
           every field gets a normal "sent" from /api/contact, and nothing is mailed. */}
       <div aria-hidden="true" data-track="off" className="pointer-events-none absolute -left-[10000px] top-0 h-px w-px overflow-hidden opacity-0">

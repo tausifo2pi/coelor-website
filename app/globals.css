@@ -283,6 +283,90 @@
   pointer-events: none;
 }
 
+/* ============ Resemblo (homepage section) ============ */
+
+/* The hero's own gradient as a still picture (one moment of components/HeroScene.tsx) behind the example store. It
+   dissolves into the dark on every side, like .hero-band: no straight edge, no slab. The section clips what is wider. */
+.resemblo-glow {
+  position: absolute;
+  z-index: -1;
+  inset: -84px -240px;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 60%, rgba(0, 0, 0, 0.82) 70%, rgba(0, 0, 0, 0.45) 82%, rgba(0, 0, 0, 0.14) 92%, transparent 100%);
+  mask-image: radial-gradient(50% 50% at 50% 50%, #000 60%, rgba(0, 0, 0, 0.82) 70%, rgba(0, 0, 0, 0.45) 82%, rgba(0, 0, 0, 0.14) 92%, transparent 100%);
+}
+
+/* The two windows on it: nearly closed, so text keeps its contrast over any part of the gradient. */
+.resemblo-panel {
+  min-width: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  background: rgba(14, 17, 24, 0.94);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 30px 80px -20px rgba(0, 0, 0, 0.6);
+}
+
+/* Three searches in one grid cell; the chosen radio button shows its own. --resemblo-in starts the short entrance of
+   its results each time it is chosen (transform and opacity only; none with reduced motion). */
+.resemblo-view {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.resemblo-demo:has(input[value="lamp"]:checked) [data-search="lamp"],
+.resemblo-demo:has(input[value="bag"]:checked) [data-search="bag"],
+.resemblo-demo:has(input[value="words"]:checked) [data-search="words"] {
+  visibility: visible;
+  --resemblo-in: rise-in;
+  --resemblo-over: resemblo-scan;
+}
+
+/* A browser without :has() keeps the first search and shows no choice. */
+@supports not selector(:has(*)) {
+  .resemblo-view:first-child {
+    visibility: visible;
+  }
+  .resemblo-pick > div {
+    display: none;
+  }
+}
+
+.resemblo-hit {
+  animation: var(--resemblo-in, none) 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(220ms + var(--i, 0) * 60ms);
+}
+
+/* A band of light passes over the shopper's photo once: the search looks at it. */
+.resemblo-scan {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(180deg, transparent 55%, rgba(159, 176, 255, 0.55) 96%, #fff 100%);
+  animation: var(--resemblo-over, none) 0.7s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes resemblo-scan {
+  from {
+    opacity: 1;
+    transform: translateY(-100%);
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resemblo-hit,
+  .resemblo-scan {
+    animation: none;
+  }
+}
+
 /* Process timeline: gradient rail that slowly sweeps; vertical on phones */
 .rail {
   background: linear-gradient(90deg, rgba(159, 176, 255, 0.15), #9fb0ff 35%, #34d399 70%, rgba(52, 211, 153, 0.15));

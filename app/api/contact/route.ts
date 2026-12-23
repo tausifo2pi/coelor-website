@@ -8,13 +8,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import content from "@/data/site-content.json";
+import { isKind, kindOf, type Kind } from "@/lib/contact";
 import { TOKEN_COOKIE, VISITOR_COOKIE, track } from "@/lib/track";
 import { LOGO_PNG_BASE64 } from "./logo";
 import { button, esc, keyValue, layout, p, quote, steps } from "./template";
 
 export const dynamic = "force-dynamic";
-
-type Kind = "trial" | "price";
 
 // Spacemail SMTP. Credentials come from the runtime env (EMAIL, EMAIL_PASSWORD);
 // host and port can be overridden with SMTP_HOST / SMTP_PORT.
@@ -113,7 +112,7 @@ export async function POST(req: NextRequest) {
   const name = oneLine(String(body.name ?? "")).slice(0, 200);
   const email = oneLine(String(body.email ?? "")).slice(0, 200);
   const message = String(body.message ?? "").trim().slice(0, 5000);
-  const kind: Kind = body.kind === "trial" || body.kind === "price" ? body.kind : /\btrial\b/i.test(message) ? "trial" : "price";
+  const kind: Kind = isKind(body.kind) ? body.kind : kindOf(message);
 
   if (!name || !email || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 });

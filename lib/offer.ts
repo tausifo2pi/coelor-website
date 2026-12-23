@@ -63,10 +63,12 @@ export const TRIAL_WHAT = `${word(TRIAL.connections)} of your platforms connecte
 /** What keeping the trial costs: its connections at the normal price ($1,000 for two). */
 export const TRIAL_KEPT = quote(TRIAL.connections);
 
-/** Messages the contact form is filled in with when a visitor picks the trial or a quote (they can edit them). */
+/** Messages the contact form is filled in with when a visitor picks the trial, a quote or early access to Resemblo (our
+ * own product, lib/resemblo.ts); they can edit them. */
 export const PREFILL = {
   trial: `I'd like the ${TRIAL.days}-day free trial: ${TRIAL.label.replace(/^your\b/, "my")}. The ${word(TRIAL.connections)} platforms to connect: `,
   quote: (n: number) => `I'd like a quote for ${n} connection${n === 1 ? "" : "s"} (${usd(quote(n))} one-time). Our platforms: `,
+  resemblo: "Early access to Resemblo for my store: ",
 };
 
 /** The price of n connections in a few setups, for the small price tables on the demo pages. */

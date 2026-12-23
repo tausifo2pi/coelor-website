@@ -17,6 +17,23 @@
     "openGraphTitle": "Coelor: built for how you sell. Paid once. Yours to keep.",
     "openGraphDescription": "Custom integrations for your marketplaces, web store, warehouse and suppliers. Live in about a day, free 7-day trial, and you own the code."
   },
+  "products": {
+    "label": "Products",
+    "items": [
+      {
+        "icon": "search",
+        "label": "Resemblo AI search",
+        "line": "For WooCommerce stores",
+        "href": "#resemblo"
+      },
+      {
+        "icon": "link",
+        "label": "Custom integrations",
+        "line": "Built for your shop, paid once",
+        "href": "#build"
+      }
+    ]
+  },
   "nav": [
     {
       "label": "What we build",
@@ -469,8 +486,164 @@
       "href": "/pricing"
     }
   },
-  "team": {
+  "resemblo": {
     "num": "07",
+    "eyebrow": "Our own product",
+    "headline": "Resemblo AI search",
+    "line": "Shoppers know what they want. They don't know what you call it.",
+    "body": "Resemblo is our own search app. Shoppers use their own words or a photo, and see what comes closest in your store.",
+    "status": "Early access",
+    "platform": "For WooCommerce stores",
+    "demo": {
+      "pick": "Try a search",
+      "photo": "The shopper's photo",
+      "words": "The shopper types",
+      "closest": "Very close to your photo",
+      "similar": "Similar look",
+      "found": "Found in your store",
+      "searches": [
+        {
+          "key": "lamp",
+          "pick": "Lamp photo",
+          "photo": "photo-lamp",
+          "alt": "Drawing of a blue table lamp with a cream shade on a sideboard",
+          "items": [
+            {
+              "img": "lamp-gourd-cobalt",
+              "name": "Gourd lamp, blue"
+            },
+            {
+              "img": "lamp-ball-navy",
+              "name": "Ball lamp, navy"
+            },
+            {
+              "img": "lamp-gourd-sage",
+              "name": "Gourd lamp, sage"
+            },
+            {
+              "img": "lamp-ball-brick",
+              "name": "Pleated lamp, brick"
+            },
+            {
+              "img": "lamp-cone",
+              "name": "Cone lamp"
+            }
+          ]
+        },
+        {
+          "key": "bag",
+          "pick": "Bag photo",
+          "photo": "photo-bag",
+          "alt": "Drawing of a dark red half-moon handbag on a shelf",
+          "items": [
+            {
+              "img": "bag-moon-burgundy",
+              "name": "Half-moon bag, burgundy"
+            },
+            {
+              "img": "bag-moon-bottle",
+              "name": "Half-moon bag, green"
+            },
+            {
+              "img": "bag-half-plum",
+              "name": "Slouch bag, plum"
+            },
+            {
+              "img": "bag-saddle",
+              "name": "Saddle bag"
+            },
+            {
+              "img": "bag-half-camel",
+              "name": "Slouch bag, camel"
+            }
+          ]
+        },
+        {
+          "key": "words",
+          "pick": "Typed words",
+          "typed": "strped vase",
+          "read": "Read as “striped vase”",
+          "items": [
+            {
+              "img": "vase-band-burgundy",
+              "name": "Striped vase, red"
+            },
+            {
+              "img": "vase-band-blue",
+              "name": "Striped vase, blue"
+            },
+            {
+              "img": "vase-jug-band",
+              "name": "Striped jug"
+            }
+          ]
+        }
+      ],
+      "soldTitle": "When something is sold out",
+      "sold": {
+        "img": "vase-band-burgundy",
+        "name": "Striped vase, red"
+      },
+      "soldOut": "Sold out",
+      "instead": "In stock instead",
+      "inStock": [
+        {
+          "img": "vase-band-blue",
+          "name": "Striped vase, blue"
+        },
+        {
+          "img": "vase-jug-band",
+          "name": "Striped jug"
+        },
+        {
+          "img": "vase-dots",
+          "name": "Dotted vase"
+        }
+      ],
+      "note": "An example store with drawn products."
+    },
+    "benefits": [
+      {
+        "icon": "words",
+        "title": "Understands how shoppers write",
+        "body": "Their own words, typos and synonyms all work. It searches by meaning and by exact words together."
+      },
+      {
+        "icon": "photo",
+        "title": "Finds products from a photo",
+        "body": "Shoppers take or upload a photo and see the most similar products in your store. Photos are never stored."
+      },
+      {
+        "icon": "stock",
+        "title": "Shows what is in stock",
+        "body": "Product pages show similar items. When something is sold out, shoppers see alternatives they can buy."
+      },
+      {
+        "icon": "missed",
+        "title": "Tells you what was missing",
+        "body": "See what shoppers looked for and did not find. Add synonyms, or pin, hide, boost and redirect."
+      }
+    ],
+    "plans": {
+      "title": "Price per store",
+      "trial": "{trialDays}-day free trial",
+      "per": "a month",
+      "products": "{n} products",
+      "photoSearches": "{n} photo searches a month",
+      "more": "More than {n} products? We agree on a price with you.",
+      "apart": "Prices in US dollars. Custom builds are separate: you pay for those once."
+    },
+    "access": {
+      "title": "Opening to its first stores",
+      "body": "Resemblo works in WooCommerce stores. It is not in the WordPress plugin directory yet. Ask us, and we tell you when your store can start.",
+      "cta": {
+        "label": "Ask for early access",
+        "href": "#contact"
+      }
+    }
+  },
+  "team": {
+    "num": "08",
     "eyebrow": "Who builds it",
     "headline": "A small team of engineers in Dhaka, Bangladesh",
     "body": "You talk to the people who build it.",
@@ -499,7 +672,7 @@
     ]
   },
   "faq": {
-    "num": "08",
+    "num": "09",
     "eyebrow": "Questions",
     "headline": "Questions before you start",
     "items": [
@@ -550,11 +723,15 @@
       {
         "q": "What if one of our platforms is down?",
         "a": "The build tries again and continues where it stopped. Nothing is applied twice. Every action is logged, and you get an alert if a run keeps failing."
+      },
+      {
+        "q": "What is Resemblo, and how is it different from a custom build?",
+        "a": "Resemblo is our own app: AI search for WooCommerce stores. Shoppers find products in their own words or with a photo. Every store gets the same app, for a monthly price, and it is opening to its first stores now. A custom build is made for your business only. You pay for it once and own the code."
       }
     ]
   },
   "contact": {
-    "num": "09",
+    "num": "10",
     "eyebrow": "Contact",
     "headline": "Try it free, or get your price.",
     "body": "Three fields. We reply within one business day.",
@@ -562,6 +739,7 @@
       "legend": "What would you like?",
       "trial": "Free 7-day trial",
       "price": "Price for my setup",
+      "resemblo": "Resemblo early access",
       "pricePrefill": "I'd like a price for my setup. Our platforms: "
     },
     "fields": {
@@ -594,6 +772,10 @@
       "email": "you@company.com",
       "message": "For example: our web store, two marketplaces and a warehouse system. We type each sale into the warehouse by hand."
     },
+    "resemblo": {
+      "message": "Which WooCommerce store is it for, and about how many products does it have?",
+      "placeholder": "For example: mystore.com, about 3,000 products."
+    },
     "next": {
       "trial": [
         "We reply within one business day",
@@ -604,6 +786,11 @@
         "We reply within one business day",
         "A short call, then the exact price in writing",
         "Want to try it first? Your first link runs free for 7 days"
+      ],
+      "resemblo": [
+        "We reply within one business day",
+        "We tell you when your store can start",
+        "Then you try it free for 7 days"
       ]
     },
     "success": {
@@ -627,6 +814,14 @@
   "footer": {
     "tagline": "Built for how you sell. Paid once. Yours to keep.",
     "links": [
+      {
+        "label": "Resemblo AI search",
+        "href": "#resemblo"
+      },
+      {
+        "label": "Custom integrations",
+        "href": "#build"
+      },
       {
         "label": "How it works",
         "href": "#process"

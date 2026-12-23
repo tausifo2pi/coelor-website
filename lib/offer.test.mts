@@ -3,6 +3,8 @@
 // access, and the free trial "your first link" (two platforms, 7 days, no card); and the copy in data/pricing.json and
 // data/site-content.json says the same (no old "from $1,200", "set up in 1 day" or "1 connection" trial left; every
 // dollar amount is a real price of the offer, or one of the few non-offer figures the rebuild brief states on purpose).
+// Resemblo, our own app, has prices of its own (lib/resemblo.ts: per store and month). They are fixed here too, and the
+// copy never writes them: the homepage section takes them from that file, so every "$" in the copy stays the offer's.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -22,6 +24,7 @@ import {
   usd,
   withPlan,
 } from "./offer.ts";
+import { MOST_PRODUCTS, RESEMBLO, count } from "./resemblo.ts";
 
 const read = (f: string) => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url), "utf8"));
 /** The copy without its `_note` (the note may name old wording on purpose). */
@@ -89,6 +92,46 @@ test("the site copy agrees with the offer", () => {
     assert.match(text, /3 connections for the price of 2/, f);
     assert.match(text, /try your first link free for 7 days/i, f);
   }
+});
+
+test("Resemblo: three plans per store and month, a 7-day trial (owner, 2026-12-24)", () => {
+  assert.equal(RESEMBLO.name, "Resemblo");
+  assert.equal(RESEMBLO.currency, "USD");
+  assert.equal(RESEMBLO.trialDays, 7);
+  assert.deepEqual(
+    RESEMBLO.plans.map((p) => [p.name, usd(p.perMonth), count(p.products), count(p.photoSearches)]),
+    [
+      ["Starter", "$35", "1,000", "2,000"],
+      ["Growth", "$129", "10,000", "10,000"],
+      ["Pro", "$250", "50,000", "50,000"],
+    ],
+  );
+  assert.equal(count(MOST_PRODUCTS), "50,000", "above this we agree on a price");
+});
+
+test("Resemblo's prices and the offer's stay apart", () => {
+  const { resemblo, contact, faq, products } = read("data/site-content.json");
+  const { apart, ...plans } = resemblo.plans;
+
+  // no amount in the copy: the section reads the plans, and writes no price or limit by hand
+  const section = readFileSync(new URL("../components/home/Resemblo.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(JSON.stringify({ resemblo, products }), /\$/, "a Resemblo price belongs in lib/resemblo.ts");
+  assert.match(section, /RESEMBLO\.plans\.map/);
+  assert.match(section, /usd\(p\.perMonth\)/);
+  const markup = section.replace(/className=(?:"[^"]*"|\{`[^`]*`\})/g, ""); // "leading-[1.35]" is not a price
+  assert.doesNotMatch(markup, /\$\d|\b(?:35|129|250|1,?000|2,?000|10,?000|50,?000)\b/, "a number of the plans written by hand");
+  for (const token of ["{trialDays}", "{n} products", "{n} photo searches a month"]) assert.ok(JSON.stringify(plans).includes(token), token);
+  assert.equal(plans.per, "a month", "said next to each price: every other price on the page is paid once");
+
+  // the trial's days, where the copy does write them
+  const days = JSON.stringify([contact.next.resemblo]).match(/\d+(?=[ -]days?)/g);
+  assert.deepEqual(days, [String(RESEMBLO.trialDays)]);
+
+  // the terms of a custom build are not Resemblo's, and the two are told apart in words
+  assert.doesNotMatch(JSON.stringify({ ...resemblo, plans }), /one-time|once|connections?\b|own(?:s)? the code|source code|3 for 2/i);
+  assert.match(apart, /custom builds are separate: you pay for those once/i);
+  const answer = (faq.items as { q: string; a: string }[]).find((x) => /what is resemblo/i.test(x.q))!.a;
+  assert.match(answer, /our own app.*monthly price.*custom build is made for your business only.*pay for it once and own the code/i);
 });
 
 test("/pricing: the offer's words, the trial, the example setups and the questions", () => {

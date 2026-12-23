@@ -23,7 +23,11 @@ export default function PrivacyPage() {
   const { brand } = content;
   const mail = <a href={`mailto:${brand.email}`}>{brand.email}</a>;
   return (
-    <LegalPage title={TITLE} intro="What we collect on coelor.com and in our emails, why we collect it, how long we keep it, and what you can ask us.">
+    <LegalPage
+      title={TITLE}
+      intro="What we collect on coelor.com and in our emails, why we collect it, how long we keep it, and what you can ask us."
+      updated={{ iso: "2026-12-24", label: "December 24, 2026" }}
+    >
       <Part id="p-who" n={1} title="Who we are">
         <p>
           {brand.name} is a small team of engineers in Dhaka, Bangladesh. We build custom ecommerce integrations. We decide
@@ -37,8 +41,8 @@ export default function PrivacyPage() {
       <Part id="p-collect" n={2} title="What we collect">
         <ul>
           <li>
-            <strong>The contact form:</strong> your name, your email address, your message, and your choice (free trial or
-            price). Nothing is sent until you press Send.
+            <strong>The contact form:</strong> your name, your email address, your message, and your choice (free trial,
+            price, or early access to Resemblo). Nothing is sent until you press Send.
           </li>
           <li>
             <strong>Visits to this site:</strong> our own analytics, no outside service. We record which page you open,

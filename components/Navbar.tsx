@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Icon } from "@/components/icons";
 import Logo from "@/components/Logo";
+import ProductsMenu, { type Products } from "@/components/ProductsMenu";
 import { PREFILL } from "@/lib/offer";
 
 // `prefill: "trial"` on the CTA: a click fills in the contact form's message with the trial (ContactForm listens for
@@ -14,10 +15,11 @@ const prefillFor = (p?: string) => (p === "trial" ? PREFILL.trial : undefined);
 const Arrow = () => <Icon name="arrow-right" size={14} strokeWidth={2.4} />;
 
 /** Copy comes in as props from the page (a server component), so the content file never ships to the browser.
+ * "Products" comes first: a menu of its own on wide screens (ProductsMenu), two plain links at the top of the phone menu.
  * Tracking (components/Tracker.tsx sends every link/button click as cta_click, which pushes the owner's phone): the logo
  * and the menu button are data-track="off"; the CTA and the phone-menu links carry a short aria-label with where they
  * sit ("(nav)", "(menu)"), so the same visible text can be told apart. */
-export default function Navbar({ brand, links, cta }: { brand: string; links: NavLink[]; cta: NavLink }) {
+export default function Navbar({ brand, products, links, cta }: { brand: string; products: Products; links: NavLink[]; cta: NavLink }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -86,7 +88,8 @@ export default function Navbar({ brand, links, cta }: { brand: string; links: Na
           <Logo height={32} priority className="hidden md:block" />
         </a>
 
-        <nav aria-label="Primary" className="hidden items-center gap-8 lg:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-7 lg:flex xl:gap-8">
+          <ProductsMenu products={products} className="relative" buttonClassName="py-1.5 text-ink/85 hover:text-ink" panelClassName="-left-5 w-[308px]" />
           {links.map((n) => (
             <a key={n.href} href={n.href} onClick={go(n.href)} className="py-1.5 text-[15px] font-medium text-ink/85 transition-colors hover:text-ink">
               {n.label}
@@ -142,12 +145,27 @@ export default function Navbar({ brand, links, cta }: { brand: string; links: Na
         }`}
       >
         <div className="h-[68px] shrink-0" />
-        <nav aria-label="Mobile" className="flex flex-1 flex-col justify-center gap-7 px-8">
-          {links.map((n) => (
-            <a key={n.href} href={n.href} onClick={go(n.href)} aria-label={`${n.label} (menu)`} className="text-[32px] font-semibold tracking-tight text-ink">
-              {n.label}
-            </a>
-          ))}
+        {/* scrolls when it does not fit (a small phone, a phone on its side); my-auto centers it when it does */}
+        <nav aria-label="Mobile" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-8">
+          <div className="flex min-h-full flex-col">
+            <div className="my-auto flex flex-col gap-5 py-4">
+              <div role="group" aria-labelledby="menu-products" className="flex flex-col gap-3 border-b border-rule pb-5">
+                <span id="menu-products" className="font-mono text-[12px] uppercase tracking-[0.08em] text-ink-soft">
+                  {products.label}
+                </span>
+                {products.items.map((p) => (
+                  <a key={p.href} href={p.href} onClick={go(p.href)} aria-label={`${p.label} (menu)`} className="py-0.5 text-[22px] font-semibold leading-[1.3] tracking-tight text-ink">
+                    {p.label}
+                  </a>
+                ))}
+              </div>
+              {links.map((n) => (
+                <a key={n.href} href={n.href} onClick={go(n.href)} aria-label={`${n.label} (menu)`} className="text-[28px] font-semibold leading-[1.3] tracking-tight text-ink">
+                  {n.label}
+                </a>
+              ))}
+            </div>
+          </div>
         </nav>
         <div className="shrink-0 border-t border-rule px-8 py-8">
           <a href={cta.href} onClick={go(cta.href)} aria-label={`${cta.label} (menu)`} data-prefill={prefillFor(cta.prefill)} className="btn-primary w-full">

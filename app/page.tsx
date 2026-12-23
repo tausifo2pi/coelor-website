@@ -8,6 +8,7 @@ import Integrations from "@/components/Integrations";
 import Process from "@/components/Process";
 import Proof from "@/components/home/Proof";
 import PricingTeaser from "@/components/home/PricingTeaser";
+import Resemblo from "@/components/home/Resemblo";
 import Pains from "@/components/home/Pains";
 import WhatWeBuild from "@/components/home/WhatWeBuild";
 import WhyCustom from "@/components/home/WhyCustom";
@@ -21,7 +22,7 @@ export default function Page() {
   return (
     <>
       <a href="#main" className="skip-link" data-track="off">Skip to content</a>
-      <Navbar brand={content.brand.name} links={content.nav} cta={content.navCta} />
+      <Navbar brand={content.brand.name} products={content.products} links={content.nav} cta={content.navCta} />
       <main id="main">
         <Hero />
         <Pains />
@@ -31,9 +32,10 @@ export default function Page() {
         <Proof />
         <Process />
         <PricingTeaser />
+        <Resemblo />
         <Team />
         <Faq />
-        <Contact />
+        <Contact kinds={["trial", "price", "resemblo"]} />
       </main>
       <Footer />
     </>
