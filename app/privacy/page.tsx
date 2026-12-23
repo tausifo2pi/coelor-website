@@ -111,7 +111,7 @@ export default function PrivacyPage() {
 
       <Part id="p-processors" n={6} title="Who handles it for us">
         <ul>
-          <li><strong>Amazon Web Services:</strong> our own server in Frankfurt, Germany. It runs this site and stores the analytics events.</li>
+          <li><strong>Hetzner:</strong> our own server in Singapore, outside the EU. It runs this site and stores the analytics events.</li>
           <li><strong>Spacemail:</strong> our mail host. It sends and stores our emails, including contact form messages.</li>
           <li><strong>MongoDB Atlas:</strong> the database for our outreach records.</li>
           <li><strong>Our team in Dhaka, Bangladesh:</strong> reads messages and records to answer you. Bangladesh is outside the EU. We use your data there only for the reasons above.</li>
