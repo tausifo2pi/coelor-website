@@ -5,6 +5,11 @@ Coelor builds **custom ecommerce integrations** for online sellers: software mad
 about a day once we have access, free 7-day trial first, and the client owns the code. Umbrella line:
 **"Built for how you sell. Paid once. Yours to keep."** A small team of engineers in Dhaka, Bangladesh.
 
+Since 2026-12-24 the site also shows Coelor's one product of its own: **Resemblo**, AI search for WooCommerce stores
+(search by words or photo, similar items, what is in stock instead), a monthly price per store. Custom builds stay
+first: the hero, the homepage's title and description and the whole story up to the price are about them. Resemblo has
+one section (`#resemblo`), the "Products" menu, one question in the FAQ and a footer link. Its rules: hard rule 6.
+
 Copy and positioning rules for every change: `lead-outreach/docs/website/REBUILD_BRIEF_2026-10-11.md` (user decisions,
 plain US English, proof claims, what never goes on the site). The audit behind it: `AUDIT_2026-10-11.md` next to it.
 
@@ -20,7 +25,7 @@ plain US English, proof claims, what never goes on the site). The audit behind i
 
 | Route | What | Indexed | Linked from public pages |
 |---|---|---|---|
-| `/` | homepage (`app/page.tsx`, sections in `components/` + `components/home/`) | yes | yes |
+| `/` | homepage (`app/page.tsx`, sections in `components/` + `components/home/`); Resemblo is its section `#resemblo`, after the prices of custom builds and before the team | yes | yes |
 | `/pricing` | pricing (`app/pricing/page.tsx`, `components/pricing/*`, copy `data/pricing.json`) | yes | yes |
 | `/privacy`, `/terms` | plain-language legal pages (`components/LegalPage.tsx`) | yes | footer |
 | `/demo`, `/demo/multi-platform-sync`, `/demo/[slug]` | live demos (email-only) | no | **never** |
@@ -30,10 +35,23 @@ plain US English, proof claims, what never goes on the site). The audit behind i
 
 ## Where things live
 
-- **Copy:** `data/site-content.json` (homepage, nav, contact form, footer, brand, seo), `data/pricing.json` (/pricing).
+- **Copy:** `data/site-content.json` (homepage, nav, products menu, contact form, footer, brand, seo), `data/pricing.json`
+  (/pricing).
   Components read copy from these files, server-side; client components get it as props.
 - **The offer:** `lib/offer.ts` is the single source of the numbers ($500 per connection, 3 for 2, the trial, the
   contact-form prefills). `lib/offer.test.mts` checks that the JSON copy agrees; change both in one commit.
+- **Products menu:** `components/ProductsMenu.tsx` (client), copy `products` in site-content.json. First item of the
+  homepage nav (`components/Navbar.tsx`; the phone menu shows the products as plain links) and of the /pricing header
+  (`components/pricing/Header.tsx`, `base="/"`). A new product = one more item there, and a footer link: without
+  JavaScript the footer is the way to it. The legal pages keep their small header.
+- **Resemblo:** the section is `components/home/Resemblo.tsx` (server-rendered, no browser code: radio buttons and
+  `:has()` in globals.css, `.resemblo-*`), copy `resemblo` in site-content.json. **Prices, limits and the trial:
+  `lib/resemblo.ts`**, never in the copy (`{n}` and `{trialDays}` are filled in); the app itself has them in
+  `shop-ai-plugin/packages/core/src`, change both. Pictures: `public/resemblo/`, our own drawings from
+  `shop-ai-plugin/site/art` (its built SVGs without the paper grain, rendered at 520, 440, 320 or 240 px, WebP quality
+  84). Which products stand behind each photo, and their order, is what the app's model really returned for these
+  drawings (`shop-ai-plugin/site/data/likeness.json`): change a picture only together with its results. `glow.webp` is one
+  still moment of the hero's gradient (`uTime` 27), 720×360.
 - **SEO:** `lib/seo.ts` (social card `public/og.png`, `openGraph()` for a page, homepage metadata, JSON-LD:
   Organization + WebSite in `app/layout.tsx`, `serviceJsonLd()` for /pricing), `app/sitemap.ts` (public pages only),
   `app/robots.ts`. A page that sets `openGraph` replaces the layout's whole block: use `openGraph(title, desc, path)`.
@@ -41,8 +59,10 @@ plain US English, proof claims, what never goes on the site). The audit behind i
   "Built for how you sell."); re-render it the same way if the line changes.
 - **Contact form:** `components/Contact.tsx` (server) + `components/ContactForm.tsx` (client) + `app/api/contact/`
   (`route.ts`, email `template.ts`, `logo.ts`). Shared by the homepage, /pricing and the case studies: pages override
-  only `num`/`headline`/`body` by props. Choice "Free 7-day trial" / "Price for my setup"; `?plan=trial|<n>` in the
-  address and `[data-prefill]` on a link fill in the message and pick the choice. The endpoint has a spam-trap field,
+  only `num`/`headline`/`body` and the choices (`kinds`) by props. The choices are one list for form and endpoint,
+  `lib/contact.ts`: "Free 7-day trial" / "Price for my setup" everywhere, and "Resemblo early access" on the homepage,
+  with a message question and next steps of its own. `?plan=trial|<n>` in the address and `[data-prefill]` on a link fill
+  in the message and pick the choice. The endpoint has a spam-trap field,
   5 submits per 10 min per /24, 3 receipts per address a day, and the receipt never repeats the message.
 - **Hero animation: `components/HeroScene.tsx` and `components/HeroPanels.tsx` are untouchable.** Only the `hero.feed`
   text in site-content.json may change (≤ 24 characters per title/detail, ≥ 5 events, unique ids, icons from
@@ -73,6 +93,14 @@ plain US English, proof claims, what never goes on the site). The audit behind i
 4. Platform logos mean "platforms we build for", not partnerships; the footer says "Platform names and logos belong to
    their owners. No endorsement implied."
 5. Case pages: only the reader's own kind of platforms, no sneaker words for other goods, no store-versus-site pitch.
+6. **Resemblo** (owner, 2026-12-24; the guard test checks it): the name is "Resemblo", never "Resemble"; in the menu
+   "Resemblo AI search". It is **for WooCommerce stores only**: the Shopify app is paused, so nothing about Resemblo
+   mentions Shopify, not even as "next" or "coming soon" (custom builds do, they are another product). It is opening
+   to its first stores and one can ask for early access; it is not in the WordPress plugin directory yet, so no
+   "install now", no store badges, no customers, ratings or results. Never "exact match", a promise about sales,
+   "trained on your data", jewelry as an example of a photo search, or another app's name. Its monthly prices and the
+   custom builds' $500 are never mixed: two sources, two sections, and the copy says which is which. When it is in the
+   directory, change the copy and the guard test together.
 
 ## Tracking (first-party, for the lead-outreach panel)
 
@@ -83,7 +111,11 @@ plain US English, proof claims, what never goes on the site). The audit behind i
 - Put `data-track="off"` on controls that are not CTAs (menu toggle, logo-to-top, skip link, steppers, spam trap).
   The push label is the element's `aria-label`, else its text: keep labels short and human; where the same text appears
   twice, add where it sits (`"Free trial (nav)"`, `"Pricing (footer)"`) without changing the visible text.
-- Trial and quote CTAs carry `data-prefill` (from `PREFILL` in lib/offer.ts) and point at `#contact`.
+- Trial, quote and Resemblo CTAs carry `data-prefill` (from `PREFILL` in lib/offer.ts) and point at `#contact`.
+- Resemblo's labels: "Resemblo AI search (nav)", "(menu)", "(footer)" and "Ask for early access (Resemblo)". The Products
+  button is off; choosing an example search is a radio button, which is not tracked.
+- The panel names sections itself (`lead-outreach/panel/src/pages/insights/helpers.ts`): a new section id needs its name
+  there too.
 - Cookies: `cv` (random visitor id, 365 days) and `ct` (email token, 180 days), set only by `/r/<token>` (an email
   click). Normal visitors get no cookie. Only an IP prefix (/24 or /48) is stored. `/privacy` describes all of this:
   update it when tracking changes.
@@ -94,11 +126,14 @@ plain US English, proof claims, what never goes on the site). The audit behind i
 ```bash
 export PATH=~/.nvm/versions/node/v24.18.0/bin:$PATH
 npx tsc --noEmit -p .   # types
-npm test                # node --test lib/**/*.test.mts lib/*.test.mts (offer, demos, site guard)
+npm test                # node --test lib/**/*.test.mts lib/*.test.mts (both price lists, contact form, demos, site guard)
 ```
 
+`lib/contact.test.mts` runs the real contact endpoint in Node with nodemailer replaced by a list: no mail leaves.
+
 `tsconfig.tsbuildinfo` is tracked but generated: never commit it. In git worktrees `node_modules` is a symlink to the
-main checkout's: never commit it either. Stage files explicitly (`git add <files>`).
+main checkout's (or, when that has none, its own `npm ci`): never commit it either. Stage files explicitly
+(`git add <files>`).
 
 ## Deploy
 
